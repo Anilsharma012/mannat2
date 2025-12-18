@@ -36,6 +36,8 @@ export default function Setup() {
     "checking" | "connected" | "disconnected" | null
   >(null);
   const [retryAttempts, setRetryAttempts] = useState(0);
+  const [adminExists, setAdminExists] = useState(false);
+  const [checkingAdmin, setCheckingAdmin] = useState(true);
   const navigate = useNavigate();
   const { login } = useAuth();
 
