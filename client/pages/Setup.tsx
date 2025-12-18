@@ -315,18 +315,22 @@ export default function Setup() {
               <Button
                 type="submit"
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                disabled={loading || dbStatus === "disconnected"}
+                disabled={loading || dbStatus === "disconnected" || checkingAdmin}
               >
                 {loading ? (
                   <div className="flex items-center">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Creating Account...
+                    {adminExists ? "Resetting Password..." : "Creating Account..."}
                   </div>
                 ) : dbStatus === "disconnected" ? (
                   <div className="flex items-center">
                     <AlertCircle className="h-4 w-4 mr-2" />
                     Database Required
                   </div>
+                ) : checkingAdmin ? (
+                  "Loading..."
+                ) : adminExists ? (
+                  "Reset Password"
                 ) : (
                   "Create Admin Account"
                 )}
