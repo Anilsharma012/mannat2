@@ -11,6 +11,7 @@ import {
   checkSetupStatus,
   debugAdmins,
   clearAdmins,
+  resetAdminPassword,
 } from "./routes/auth";
 import {
   getClients,
