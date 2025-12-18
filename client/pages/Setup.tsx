@@ -78,16 +78,30 @@ export default function Setup() {
     setLoading(true);
 
     try {
-      await authAPI.setup(formData.name, formData.phone, formData.password);
-      toast.success("Admin account created successfully!");
-      setRetryAttempts(0); // Reset retry attempts on success
+      let response;
 
-      // Auto-login after setup
-      const loginResponse = await authAPI.login(
-        formData.phone,
-        formData.password,
-      );
-      const { token, admin } = loginResponse.data;
+      if (adminExists) {
+        // Reset existing admin password
+        response = await authAPI.resetPassword(
+          formData.name,
+          formData.phone,
+          formData.password,
+        );
+        toast.success("Admin password reset successfully!");
+      } else {
+        // Create new admin account
+        await authAPI.setup(formData.name, formData.phone, formData.password);
+        toast.success("Admin account created successfully!");
+
+        // Auto-login after setup
+        response = await authAPI.login(
+          formData.phone,
+          formData.password,
+        );
+      }
+
+      setRetryAttempts(0); // Reset retry attempts on success
+      const { token, admin } = response.data;
 
       login(token, admin);
       navigate("/dashboard");
@@ -128,7 +142,8 @@ export default function Setup() {
       } else {
         // General error
         toast.error(
-          error.response?.data?.error || "Setup failed. Please try again.",
+          error.response?.data?.error ||
+          (adminExists ? "Password reset failed. Please try again." : "Setup failed. Please try again."),
         );
       }
     } finally {
