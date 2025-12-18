@@ -49,16 +49,21 @@ export default function Setup() {
   const checkDatabaseStatus = async () => {
     try {
       setDbStatus("checking");
+      setCheckingAdmin(true);
       const response = await authAPI.checkSetupStatus();
       setDbStatus(
         response.data.databaseConnected ? "connected" : "disconnected",
       );
+      setAdminExists(!response.data.setupRequired);
     } catch (error: any) {
       if (error.response?.status === 503) {
         setDbStatus("disconnected");
       } else {
         setDbStatus("connected"); // Assume connected if we get other responses
       }
+      setAdminExists(false);
+    } finally {
+      setCheckingAdmin(false);
     }
   };
 
