@@ -183,10 +183,20 @@ export default function Setup() {
         <Card className="border-0 shadow-xl">
           <CardHeader className="space-y-1 pb-6">
             <CardTitle className="text-2xl font-semibold text-center">
-              Create Admin Account
+              {checkingAdmin ? (
+                "Loading..."
+              ) : adminExists ? (
+                "Reset Admin Password"
+              ) : (
+                "Create Admin Account"
+              )}
             </CardTitle>
             <CardDescription className="text-center">
-              Set up your administrator account to get started
+              {checkingAdmin
+                ? "Checking setup status..."
+                : adminExists
+                  ? "Update your administrator account credentials"
+                  : "Set up your administrator account to get started"}
             </CardDescription>
 
             {/* Database Status Indicator */}
