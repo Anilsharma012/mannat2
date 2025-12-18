@@ -177,6 +177,61 @@ export const clearAdmins = async (req: Request, res: Response) => {
   }
 };
 
+export const resetAdminPassword = async (req: Request, res: Response) => {
+  try {
+    const { name, phone, password } = req.body;
+
+    if (!name || !phone || !password) {
+      return res.status(400).json({ error: "Name, phone, and password are required" });
+    }
+
+    if (!isDatabaseConnected()) {
+      return res.status(503).json({
+        error: "Database connection unavailable. Please try again later.",
+      });
+    }
+
+    // Find existing admin
+    const existingAdmin = await Admin.findOne();
+    if (!existingAdmin) {
+      return res.status(404).json({ error: "No admin account found to reset" });
+    }
+
+    // Update password hash
+    const passwordHash = await hashPassword(password);
+    const updatedAdmin = await Admin.findByIdAndUpdate(
+      existingAdmin._id,
+      { name, phone, passwordHash },
+      { new: true }
+    );
+
+    // Generate token for immediate login
+    const token = generateToken(updatedAdmin._id.toString());
+
+    res.json({
+      message: "Admin password reset successfully",
+      token,
+      admin: {
+        id: updatedAdmin._id,
+        name: updatedAdmin.name,
+        phone: updatedAdmin.phone,
+        role: updatedAdmin.role,
+      },
+    });
+  } catch (error) {
+    console.error("Reset admin password error:", error);
+    if (
+      error.name === "MongooseError" ||
+      error.message?.includes("buffering timed out")
+    ) {
+      return res.status(503).json({
+        error: "Database connection lost. Please try again.",
+      });
+    }
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
 export const checkSetupStatus = async (req: Request, res: Response) => {
   try {
     const dbConnected = isDatabaseConnected();
