@@ -36,6 +36,8 @@ export default function Setup() {
     "checking" | "connected" | "disconnected" | null
   >(null);
   const [retryAttempts, setRetryAttempts] = useState(0);
+  const [adminExists, setAdminExists] = useState(false);
+  const [checkingAdmin, setCheckingAdmin] = useState(true);
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -47,16 +49,21 @@ export default function Setup() {
   const checkDatabaseStatus = async () => {
     try {
       setDbStatus("checking");
+      setCheckingAdmin(true);
       const response = await authAPI.checkSetupStatus();
       setDbStatus(
         response.data.databaseConnected ? "connected" : "disconnected",
       );
+      setAdminExists(!response.data.setupRequired);
     } catch (error: any) {
       if (error.response?.status === 503) {
         setDbStatus("disconnected");
       } else {
         setDbStatus("connected"); // Assume connected if we get other responses
       }
+      setAdminExists(false);
+    } finally {
+      setCheckingAdmin(false);
     }
   };
 
@@ -71,16 +78,27 @@ export default function Setup() {
     setLoading(true);
 
     try {
-      await authAPI.setup(formData.name, formData.phone, formData.password);
-      toast.success("Admin account created successfully!");
-      setRetryAttempts(0); // Reset retry attempts on success
+      let response;
 
-      // Auto-login after setup
-      const loginResponse = await authAPI.login(
-        formData.phone,
-        formData.password,
-      );
-      const { token, admin } = loginResponse.data;
+      if (adminExists) {
+        // Reset existing admin password
+        response = await authAPI.resetPassword(
+          formData.name,
+          formData.phone,
+          formData.password,
+        );
+        toast.success("Admin password reset successfully!");
+      } else {
+        // Create new admin account
+        await authAPI.setup(formData.name, formData.phone, formData.password);
+        toast.success("Admin account created successfully!");
+
+        // Auto-login after setup
+        response = await authAPI.login(formData.phone, formData.password);
+      }
+
+      setRetryAttempts(0); // Reset retry attempts on success
+      const { token, admin } = response.data;
 
       login(token, admin);
       navigate("/dashboard");
@@ -121,7 +139,10 @@ export default function Setup() {
       } else {
         // General error
         toast.error(
-          error.response?.data?.error || "Setup failed. Please try again.",
+          error.response?.data?.error ||
+            (adminExists
+              ? "Password reset failed. Please try again."
+              : "Setup failed. Please try again."),
         );
       }
     } finally {
@@ -161,10 +182,18 @@ export default function Setup() {
         <Card className="border-0 shadow-xl">
           <CardHeader className="space-y-1 pb-6">
             <CardTitle className="text-2xl font-semibold text-center">
-              Create Admin Account
+              {checkingAdmin
+                ? "Loading..."
+                : adminExists
+                  ? "Reset Admin Password"
+                  : "Create Admin Account"}
             </CardTitle>
             <CardDescription className="text-center">
-              Set up your administrator account to get started
+              {checkingAdmin
+                ? "Checking setup status..."
+                : adminExists
+                  ? "Update your administrator account credentials"
+                  : "Set up your administrator account to get started"}
             </CardDescription>
 
             {/* Database Status Indicator */}
@@ -283,18 +312,26 @@ export default function Setup() {
               <Button
                 type="submit"
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                disabled={loading || dbStatus === "disconnected"}
+                disabled={
+                  loading || dbStatus === "disconnected" || checkingAdmin
+                }
               >
                 {loading ? (
                   <div className="flex items-center">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    Creating Account...
+                    {adminExists
+                      ? "Resetting Password..."
+                      : "Creating Account..."}
                   </div>
                 ) : dbStatus === "disconnected" ? (
                   <div className="flex items-center">
                     <AlertCircle className="h-4 w-4 mr-2" />
                     Database Required
                   </div>
+                ) : checkingAdmin ? (
+                  "Loading..."
+                ) : adminExists ? (
+                  "Reset Password"
                 ) : (
                   "Create Admin Account"
                 )}

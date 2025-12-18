@@ -11,6 +11,7 @@ import {
   checkSetupStatus,
   debugAdmins,
   clearAdmins,
+  resetAdminPassword,
 } from "./routes/auth";
 import {
   getClients,
@@ -153,6 +154,7 @@ app.get("/api/auth/debug-admins", debugAdmins);
 app.delete("/api/auth/clear-admins", clearAdmins);
 app.post("/api/auth/login", loginAdmin);
 app.post("/api/auth/setup", createInitialAdmin);
+app.post("/api/auth/reset-password", resetAdminPassword);
 
 // Protected routes (require authentication)
 app.use("/api", authMiddleware);

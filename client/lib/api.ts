@@ -79,6 +79,9 @@ export const authAPI = {
 
   setup: (name: string, phone: string, password: string) =>
     api.post("/auth/setup", { name, phone, password }),
+
+  resetPassword: (name: string, phone: string, password: string) =>
+    api.post("/auth/reset-password", { name, phone, password }),
 };
 
 // Client API calls
