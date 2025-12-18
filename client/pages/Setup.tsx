@@ -94,10 +94,7 @@ export default function Setup() {
         toast.success("Admin account created successfully!");
 
         // Auto-login after setup
-        response = await authAPI.login(
-          formData.phone,
-          formData.password,
-        );
+        response = await authAPI.login(formData.phone, formData.password);
       }
 
       setRetryAttempts(0); // Reset retry attempts on success
@@ -143,7 +140,9 @@ export default function Setup() {
         // General error
         toast.error(
           error.response?.data?.error ||
-          (adminExists ? "Password reset failed. Please try again." : "Setup failed. Please try again."),
+            (adminExists
+              ? "Password reset failed. Please try again."
+              : "Setup failed. Please try again."),
         );
       }
     } finally {
@@ -183,13 +182,11 @@ export default function Setup() {
         <Card className="border-0 shadow-xl">
           <CardHeader className="space-y-1 pb-6">
             <CardTitle className="text-2xl font-semibold text-center">
-              {checkingAdmin ? (
-                "Loading..."
-              ) : adminExists ? (
-                "Reset Admin Password"
-              ) : (
-                "Create Admin Account"
-              )}
+              {checkingAdmin
+                ? "Loading..."
+                : adminExists
+                  ? "Reset Admin Password"
+                  : "Create Admin Account"}
             </CardTitle>
             <CardDescription className="text-center">
               {checkingAdmin
@@ -315,12 +312,16 @@ export default function Setup() {
               <Button
                 type="submit"
                 className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                disabled={loading || dbStatus === "disconnected" || checkingAdmin}
+                disabled={
+                  loading || dbStatus === "disconnected" || checkingAdmin
+                }
               >
                 {loading ? (
                   <div className="flex items-center">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                    {adminExists ? "Resetting Password..." : "Creating Account..."}
+                    {adminExists
+                      ? "Resetting Password..."
+                      : "Creating Account..."}
                   </div>
                 ) : dbStatus === "disconnected" ? (
                   <div className="flex items-center">

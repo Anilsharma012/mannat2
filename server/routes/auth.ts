@@ -20,11 +20,9 @@ export const loginAdmin = async (req: Request, res: Response) => {
 
     // Check if database is connected
     if (!isDatabaseConnected()) {
-      return res
-        .status(503)
-        .json({
-          error: "Database connection unavailable. Please try again later.",
-        });
+      return res.status(503).json({
+        error: "Database connection unavailable. Please try again later.",
+      });
     }
 
     // Find admin by phone
@@ -57,11 +55,9 @@ export const loginAdmin = async (req: Request, res: Response) => {
       error.name === "MongooseError" ||
       error.message?.includes("buffering timed out")
     ) {
-      return res
-        .status(503)
-        .json({
-          error: "Database connection unavailable. Please try again later.",
-        });
+      return res.status(503).json({
+        error: "Database connection unavailable. Please try again later.",
+      });
     }
     res.status(500).json({ error: "Internal server error" });
   }
@@ -70,10 +66,18 @@ export const loginAdmin = async (req: Request, res: Response) => {
 export const createInitialAdmin = async (req: Request, res: Response) => {
   try {
     const { name, phone, password } = req.body;
-    console.log("Setup request received:", { name, phone, passwordLength: password?.length });
+    console.log("Setup request received:", {
+      name,
+      phone,
+      passwordLength: password?.length,
+    });
 
     if (!name || !phone || !password) {
-      console.log("Validation failed - missing fields:", { name: !!name, phone: !!phone, password: !!password });
+      console.log("Validation failed - missing fields:", {
+        name: !!name,
+        phone: !!phone,
+        password: !!password,
+      });
       return res
         .status(400)
         .json({ error: "Name, phone, and password are required" });
@@ -146,12 +150,12 @@ export const debugAdmins = async (req: Request, res: Response) => {
     const admins = await Admin.find({}, { passwordHash: 0 }); // Exclude password hash
     res.json({
       count: admins.length,
-      admins: admins.map(admin => ({
+      admins: admins.map((admin) => ({
         id: admin._id,
         name: admin.name,
         phone: admin.phone,
-        role: admin.role
-      }))
+        role: admin.role,
+      })),
     });
   } catch (error) {
     console.error("Debug admins error:", error);
@@ -169,7 +173,7 @@ export const clearAdmins = async (req: Request, res: Response) => {
     console.log("Cleared admin accounts:", result.deletedCount);
     res.json({
       message: "All admin accounts cleared",
-      deletedCount: result.deletedCount
+      deletedCount: result.deletedCount,
     });
   } catch (error) {
     console.error("Clear admins error:", error);
@@ -182,7 +186,9 @@ export const resetAdminPassword = async (req: Request, res: Response) => {
     const { name, phone, password } = req.body;
 
     if (!name || !phone || !password) {
-      return res.status(400).json({ error: "Name, phone, and password are required" });
+      return res
+        .status(400)
+        .json({ error: "Name, phone, and password are required" });
     }
 
     if (!isDatabaseConnected()) {
@@ -202,7 +208,7 @@ export const resetAdminPassword = async (req: Request, res: Response) => {
     const updatedAdmin = await Admin.findByIdAndUpdate(
       existingAdmin._id,
       { name, phone, passwordHash },
-      { new: true }
+      { new: true },
     );
 
     // Generate token for immediate login
